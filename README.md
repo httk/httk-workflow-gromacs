@@ -19,8 +19,12 @@ the `gromacs` code with *httk₂*; nothing needs to be configured.
 ## Install
 
 ```console
-python -m pip install httk-workflow-gromacs
+python -m pip install "httk-workflow-gromacs @ git+https://github.com/httk/httk-workflow-gromacs"
 ```
+
+*httk-workflow-gromacs* is not on PyPI yet, so it is installed from its GitHub
+repository; the `httk2` metapackage has no extra for it (its only code
+extra is `httk2[vasp]`).
 
 ## Use
 
@@ -47,9 +51,13 @@ energy=$(httk_gromacs_energy --unit ev)
 ```
 
 A complete example workflow package, `gromacs.run`, is in
-[`workflows/gromacs-run`](workflows/gromacs-run); `httk plugin install` of this
-repository installs it. The API is documented in [`docs/usage.md`](docs/usage.md)
-and at [docs.httk.org/httk-workflow-gromacs](https://docs.httk.org/httk-workflow-gromacs/).
+[`workflows/gromacs-run`](workflows/gromacs-run); install it with
+
+```console
+httk plugin install git+https://github.com/httk/httk-workflow-gromacs
+```
+
+The API is documented in [`docs/usage.md`](docs/usage.md) and at [docs.httk.org/httk-workflow-gromacs](https://docs.httk.org/httk-workflow-gromacs/).
 
 ## Running tests
 

@@ -21,8 +21,12 @@ the example workflow package `gromacs.run`.
 ## Install
 
 ```console
-python -m pip install httk-workflow-gromacs
+python -m pip install "httk-workflow-gromacs @ git+https://github.com/httk/httk-workflow-gromacs"
 ```
+
+*httk-workflow-gromacs* is not on PyPI yet, so it is installed from its GitHub
+repository; the `httk2` metapackage has no extra for it (its only code
+extra is `httk2[vasp]`).
 
 ```{toctree}
 :maxdepth: 2

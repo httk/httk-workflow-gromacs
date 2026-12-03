@@ -8,8 +8,12 @@ through the *httk-workflow* shell bridge.
 ## Install
 
 ```console
-python -m pip install httk-workflow-gromacs
+python -m pip install "httk-workflow-gromacs @ git+https://github.com/httk/httk-workflow-gromacs"
 ```
+
+*httk-workflow-gromacs* is not on PyPI yet, so it is installed from its GitHub
+repository; the `httk2` metapackage has no extra for it (its only code
+extra is `httk2[vasp]`).
 
 The distribution depends on *httk-core* and *httk-workflow*. Installing it
 registers the `gromacs` code through the `httk.registry.codes.gromacs`
@@ -115,6 +119,7 @@ not clean. Install it with `httk plugin install` of the repository, or use it
 directly with `httk job new DIR`:
 
 ```console
+httk plugin install git+https://github.com/httk/httk-workflow-gromacs
 httk workspace set -w WORKSPACE gromacs.command=gmx_mpi
 httk job new --install gromacs.run --input configuration=conf.gro \
     --input topology=topol.top --input parameters=em.mdp
@@ -128,12 +133,30 @@ launch prefix, `grompp` runs serially) and what to pass to `mdrun`. The
 results stay in the job's persistent workdir (`run.log`, `run.edr`, `run.gro`,
 ...).
 
+A step whose manager was lost, for example one drained at the end of an
+allocation, is restarted: the package declares `[workflow.retry_policy]` with
+`retry_on = ["owner_lost"]` and at most three attempts per activation.
+
 ## Collecting
 
-`gromacs.run` declares no outputs and has no collector, so collecting it is
+`gromacs.run` declares no outputs and has no collect hook, so collecting it is
 *run-only*: `httk collect --into` stores one provenance `runs` entry
 per job and no data records. The energies are still in the workdir's `run.log`
 for {py:func}`~httk.codes.gromacs.parse_mdrun_log`.
+
+A copy of the workflow that should store the energy declares an
+`average_total_energy` output and adds a `collect.py` hook built on
+{py:func}`~httk.codes.gromacs.collect.read_average_total_energy`, which reads
+GROMACS's printed run average from a log as an `average_total_energy` property
+record in eV (the building block of the recognized-calculation collector below):
+
+```python
+from httk.codes.gromacs.collect import read_average_total_energy
+
+
+def collect(record):
+    return {"average_total_energy": read_average_total_energy(record.result_file("run.log"))}
+```
 
 ### Recognized calculations
 
@@ -155,4 +178,6 @@ finishing is degraded. The part logs of a `-noappend` continuation are several l
 are reported as unclaimed. A directory with several mdrun logs or without the run input is
 reported as unclaimed; an energy minimisation or unfinished run has no averages
 and is claimed and degraded.
-{py:func}`~httk.codes.gromacs.collect.find_outputs` is the same banner-based finder.
+{py:func}`~httk.codes.gromacs.collect.find_outputs` is the same banner-based finder,
+and {py:func}`~httk.codes.gromacs.collect.read_command_line` reads the
+`Command line:` invocation the identity is taken from.
