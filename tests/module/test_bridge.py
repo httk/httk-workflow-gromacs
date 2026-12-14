@@ -15,12 +15,13 @@ from pathlib import Path
 
 import pytest
 
+import httk.codes.gromacs
 from conftest import DATA
 
 
 def _environment() -> dict[str, str]:
     environment = {name: value for name, value in os.environ.items() if not name.startswith("HTTK_WORKFLOW_")}
-    environment["PYTHONPATH"] = str(Path(__file__).parents[1] / "src")
+    environment["PYTHONPATH"] = str(Path(httk.codes.gromacs.__file__).resolve().parents[3])
     return environment
 
 
@@ -116,7 +117,7 @@ def test_no_launch_runs_mdrun_as_given(tmp_path: Path) -> None:
     # _bridge strips HTTK_WORKFLOW_*; call the bridge directly with a launch prefix set.
     environment = {
         **os.environ,
-        "PYTHONPATH": str(Path(__file__).parents[1] / "src"),
+        "PYTHONPATH": str(Path(httk.codes.gromacs.__file__).resolve().parents[3]),
         "HTTK_WORKFLOW_LAUNCH": "env A=b",
     }
     command = [sys.executable, "-m", "httk.workflow._shell_bridge", "gromacs-run"]

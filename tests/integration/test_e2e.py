@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from conftest import DATA, REPO_ROOT, gmx_command, requires_gmx
+from httk import store
 
 pytestmark = [requires_gmx, pytest.mark.slow]
 
@@ -35,7 +36,6 @@ def installed_plugin(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]
 def test_gromacs_run_minimizes_argon_and_collects_one_run(
     tmp_path: Path, installed_plugin: None, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    store = pytest.importorskip("httk.store")
     from httk.core import DataRecord, Run
     from httk.core.cli import CLIContext
     from httk.workflow import TaskManager, Workspace

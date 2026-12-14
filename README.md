@@ -64,6 +64,8 @@ The API is documented in [`docs/usage.md`](docs/usage.md) and at [docs.httk.org/
 ## Running tests
 
 `make test` runs the normal profile; `make ci` runs formatting, lint, both type
-checkers and the extended tests. The end-to-end test runs the real `gmx` only
-when `HTTK_TEST_GROMACS_COMMAND` names it or `gmx` is on `PATH`, and skips
+checkers and the extended tests. The end-to-end test, which collects into
+*httk-store*, is in `tests/integration/`; run it with `make test-integration`
+(needs *httk-store*) or `make test-all`/`make ci-all`. It runs the real `gmx`
+only when `HTTK_TEST_GROMACS_COMMAND` names it or `gmx` is on `PATH`, and skips
 otherwise.
