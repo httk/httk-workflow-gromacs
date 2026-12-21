@@ -1,9 +1,10 @@
 # One GROMACS run (grompp, then mdrun) of a prepared system: a small, complete
 # workflow package to copy and edit. See run.py for what the step does.
 #
-# It declares no outputs and has no collector, so collecting stores one
-# run-only provenance record per job: httk-schemas has no MD energy property
-# yet (total_energy is a DFT total energy) to declare an energy output with.
+# It declares no outputs and has no collect hook, so collecting stores one
+# run-only provenance record per job. A copy that should store the energy
+# declares an average_total_energy output and a collect hook built on
+# httk.codes.gromacs.collect.read_average_total_energy (see docs/usage.md).
 
 [workflow]
 name = "gromacs.run"
